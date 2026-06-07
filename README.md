@@ -87,7 +87,73 @@ Hard-negative fine-tuning run:
 python -m retrievalgym --max-queries 200 --finetune --epochs 1
 ```
 
-## Minimal Colab Bootstrap Cell
+## Simple Colab Instructions
+
+Use a GPU runtime in Colab:
+
+```text
+Runtime -> Change runtime type -> GPU
+```
+
+Then run this one setup cell:
+
+```python
+REPO_URL = "https://github.com/vijayvanapalli96/RetrievalGym.git"
+PROJECT_DIR = "/content/RetrievalGym"
+
+import os
+
+if os.path.exists(PROJECT_DIR):
+    %cd {PROJECT_DIR}
+    !git pull
+else:
+    !git clone {REPO_URL} {PROJECT_DIR}
+    %cd {PROJECT_DIR}
+
+!python -m pip install --upgrade pip
+!python -m pip install -r requirements.txt
+!python -m pip install -e .
+```
+
+Then choose one:
+
+```python
+# 1. First test. Run this before anything else.
+!python scripts/run_smoke.py
+```
+
+```python
+# 2. Main experiment.
+!python scripts/run_main.py
+```
+
+```python
+# 3. Overnight experiment: smoke + main + fine-tuning + results summary.
+!python scripts/run_overnight.py
+```
+
+```python
+# 4. Safer overnight experiment if reranker is slow or runs out of memory.
+!python scripts/run_safe_overnight.py
+```
+
+```python
+# 5. Show saved results any time.
+!python scripts/show_results.py
+```
+
+## What The Scripts Do
+
+| Script | What it runs |
+|---|---|
+| `scripts/run_smoke.py` | 25 queries, no reranker, quick sanity test |
+| `scripts/run_main.py` | 200 queries with BGE dense retrieval and BGE reranker |
+| `scripts/run_finetune.py` | 200 queries with one epoch of hard-negative fine-tuning |
+| `scripts/run_overnight.py` | smoke, main run, fine-tune run, then result summary |
+| `scripts/run_safe_overnight.py` | smoke, then 500-query fine-tune run without reranker |
+| `scripts/show_results.py` | prints all saved metrics and summary files |
+
+## Original Minimal Colab Bootstrap Cell
 
 Replace `YOUR_GITHUB_USERNAME` and `RetrievalGym` after the repo is pushed.
 
@@ -160,4 +226,3 @@ That gives the project a clean path to TRL `GRPOTrainer` later without turning t
 ## Scalable Backend Note
 
 The sprint uses FAISS for speed. Qdrant is the natural product-realistic backend once the retrieval loop and metrics are stable.
-
